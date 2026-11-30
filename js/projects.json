@@ -1,5 +1,27 @@
 [
   {
+    "id": "dojogit",
+    "title": "Dojo.git",
+    "date": "2026-11-30",
+    "category": "web",
+    "kind": "web",
+    "emoji": "🥋",
+    "summary": "Aprende git escribiendo comandos de verdad en una consola simulada, con el historial dibujado en directo y siete misiones guiadas.",
+    "description": "Un dojo para practicar git sin miedo a romper nada: escribes comandos en una consola, como en una terminal de verdad, y ves al momento qué le pasa a cada archivo y a cada commit.\n\n## Qué puedes hacer\n\n- **Misiones guiadas:** siete retos, del primer commit a rescatar un commit perdido con el reflog. Cada paso se comprueba solo y hay pistas si te atascas.\n- **Modo libre:** una carpeta con textos clásicos y toda la libertad para crear ramas, fusionarlas o romperlo todo.\n- **Ver las tres áreas:** directorio de trabajo, staging y repositorio, con cada archivo marcado como nuevo, modificado, borrado o en conflicto.\n- **Historial dibujado:** un grafo con ramas, fusiones, tags, HEAD y los commits que se han quedado sin rama.\n- **Diferencias línea a línea** entre tus archivos, staging o dos commits cualesquiera.\n- **Explicaciones:** tras cada comando, una línea cuenta qué ha pasado por dentro.\n- **Certificado** descargable al completar todas las misiones.\n\n## Comandos\n\ninit, status, add, commit, log, diff, show, restore, reset, revert, checkout, switch, branch, merge (con conflictos), stash, tag, reflog, blame, rm, mv, clean y config. Los mensajes imitan a los de git en español.\n\nLos textos son de dominio público: Cervantes, Calderón, Manrique y Bécquer. Todo ocurre en tu navegador y solo se guarda en él.",
+    "tech": [
+      "HTML / CSS / JS",
+      "Sin dependencias",
+      "GitHub Pages"
+    ],
+    "repo": "rgbarco99/dojogit",
+    "asset": null,
+    "platform": null,
+    "url": "https://rgbarco99.github.io/dojogit/",
+    "notice": null,
+    "images": [],
+    "visibility": "visible"
+  },
+  {
     "id": "cryptolab",
     "title": "CryptoLab",
     "date": "2026-11-17",
