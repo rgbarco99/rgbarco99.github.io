@@ -95,7 +95,9 @@ const adminAuth = (() => {
   async function login(pw) {
     if (!_config) await loadConfig();
     if (!hasToken()) return { ok: false, setup: true };
-    const token = await decryptToken(pw);
+    /* Un espacio pegado al principio o al final por error no debe impedir el acceso */
+    let token = await decryptToken(pw);
+    if (!token && pw.trim() !== pw && pw.trim()) { pw = pw.trim(); token = await decryptToken(pw); }
     if (!token) return { ok: false };
     setSession(pw, token, await decryptBlob(pw, _config.keyEnc));
     cleanupLegacy();
@@ -293,6 +295,16 @@ const adminAuth = (() => {
     if (await restore()) { onUnlock(); return; }
     if (!hasToken()) { renderSetup(form, onUnlock); return; }
 
+    /* Aviso de Bloq Mayús: la causa más común de «contraseña incorrecta» */
+    const capsWarn = e => {
+      if (!e.getModifierState) return;
+      const on = e.getModifierState('CapsLock');
+      if (on) errEl.textContent = '⚠️ Bloq Mayús está activado.';
+      else if (errEl.textContent.startsWith('⚠️')) errEl.textContent = '';
+    };
+    input.addEventListener('keydown', capsWarn);
+    input.addEventListener('keyup', capsWarn);
+
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const pw = input.value;
@@ -307,7 +319,7 @@ const adminAuth = (() => {
         if (res.setup) { renderSetup(form, onUnlock); return; }
         const card = document.querySelector('.blog-lock-card');
         if (card) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
-        errEl.textContent = '❌ Contraseña incorrecta.';
+        errEl.textContent = '❌ Contraseña incorrecta. Distingue mayúsculas, minúsculas y tildes.';
         input.value = ''; input.focus();
       } finally {
         submit.disabled = false;
