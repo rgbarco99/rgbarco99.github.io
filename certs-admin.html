@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Panel de administración de certificados — Rubén García." />
   <title>Admin Certificados — Rubén García</title>
-  <link rel="stylesheet" href="css/styles.css?v=7a52168" />
+  <link rel="stylesheet" href="css/styles.css?v=1eb85d8" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%237c6fff'/><text x='16' y='22.4' text-anchor='middle' font-size='18' font-weight='700' font-family='Arial,Helvetica,sans-serif' fill='white'>R</text></svg>" />
   <style>
     .admin-card-collapsible .admin-card-header { cursor:pointer; user-select:none; }
@@ -308,9 +308,9 @@
     </div>
   </footer>
 
-  <script src="js/i18n.js?v=7a52168"></script>
-  <script src="js/blog-crypto.js?v=7a52168"></script>
-  <script src="js/admin-auth.js?v=7a52168"></script>
+  <script src="js/i18n.js?v=1eb85d8"></script>
+  <script src="js/blog-crypto.js?v=1eb85d8"></script>
+  <script src="js/admin-auth.js?v=1eb85d8"></script>
   <script type="module">
     /* PDF thumbnail rendering (pdf.js, self-hosted — see js/vendor/pdfjs/) */
     import * as pdfjsLib from './js/vendor/pdfjs/pdf.min.mjs';
@@ -375,30 +375,7 @@
   const GITHUB_DATA_FILE    = 'js/certs.json';
   const GITHUB_VERSION_FILE = 'js/certs-version.json';
 
-  /* ── Theme ───────────────────────────────────────────────────────── */
-  const savedTheme = localStorage.getItem('portfolio-theme') || 'dark';
-  document.documentElement.setAttribute('data-theme', savedTheme);
-  document.getElementById('theme-toggle')?.addEventListener('click', () => {
-    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('portfolio-theme', next);
-  });
-
-  /* ── Nav ─────────────────────────────────────────────────────────── */
-  const navEl = document.querySelector('.nav');
-  window.addEventListener('scroll', () => navEl.classList.toggle('scrolled', window.scrollY > 20), { passive: true });
-  const hamburger = document.getElementById('nav-hamburger');
-  const mobileMenu = document.getElementById('nav-mobile');
-  if (hamburger && mobileMenu) hamburger.addEventListener('click', () => {
-    hamburger.classList.toggle('active'); mobileMenu.classList.toggle('open');
-  });
-
-  /* ── Scroll reveal ───────────────────────────────────────────────── */
-  const revealObs = new IntersectionObserver(entries =>
-    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
-    { threshold: 0.1 }
-  );
-  document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+  /* Tema, menú y animaciones de entrada: js/main.js */
 
   /* ── Eye toggle (lock screen) ────────────────────────────────────── */
   const eyeBtn    = document.getElementById('admin-eye-btn');
@@ -965,6 +942,6 @@
 
   document.addEventListener('DOMContentLoaded', () => adminAuth.initLockScreen(unlockAdmin));
   </script>
-  <script src="js/main.js?v=7a52168"></script>
+  <script src="js/main.js?v=1eb85d8"></script>
 </body>
 </html>

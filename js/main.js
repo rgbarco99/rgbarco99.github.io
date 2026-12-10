@@ -1,6 +1,10 @@
 /* =============================================
    PORTFOLIO — main.js
+   Común a todas las páginas: tema, menú, animaciones de entrada…
+   Va dentro de una función para que sus nombres no choquen con los
+   scripts propios de cada página.
    ============================================= */
+(() => {
 
 /* --------------------------------------------------
    1. THEME TOGGLE (dark / light)
@@ -32,7 +36,7 @@ const hamburger = document.getElementById('nav-hamburger');
 const mobileMenu = document.getElementById('nav-mobile');
 
 window.addEventListener('scroll', () => {
-  nav.classList.toggle('scrolled', window.scrollY > 20);
+  nav?.classList.toggle('scrolled', window.scrollY > 20);
 }, { passive: true });
 
 if (hamburger && mobileMenu) {
@@ -293,6 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
    11. SMOOTH SCROLL
    -------------------------------------------------- */
 document.querySelectorAll('a[href^="#"]').forEach(a => {
+  if (a.getAttribute('href').length < 2) return;   // href="#": lo gestiona cada página
   a.addEventListener('click', e => {
     const target = document.querySelector(a.getAttribute('href'));
     if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -614,3 +619,4 @@ async function initRecommendations() {
   setupRecsAutoplayPausing();
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) startRecsAutoplay();
 }
+})();
