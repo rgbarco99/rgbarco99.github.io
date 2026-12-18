@@ -1,4 +1,13 @@
 {
-  "tokenEnc": null,
-  "updated": 1797632675274
+  "tokenEnc": {
+    "encryptedBody": "pg9X0PN6WvXh8wElPWBjg7obXIRkCJm5hBLFwg9pV6hf5W5AVgiabWUsoIhKxo2MH8Gr7AswJdAvuqC7uCiqYtZbPBEvY3wLDokE/cwWdzU0sf6Dz+o6SQnSniEZAGdkl23hzkpFM21/bG3cdw==",
+    "iv": "B8JzQQF/rzThgUf6",
+    "salt": "Zg788nOhJOOfRXQk+mNkSg=="
+  },
+  "keyEnc": {
+    "encryptedBody": "3LU5anqYMp290uv7WOkagGwHECKX5xXhruGjnT2cQaasET6+PdhaoZr78WSLYOa/jH63iE1H46NlhPce",
+    "iv": "wIw1gKoU0DIbOaE/",
+    "salt": "6NJkTRPfzpgYBC1Buz1S2A=="
+  },
+  "updated": 1797633527410
 }
