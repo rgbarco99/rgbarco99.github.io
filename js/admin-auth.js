@@ -296,11 +296,12 @@ const adminAuth = (() => {
     if (!hasToken()) { renderSetup(form, onUnlock); return; }
 
     /* Aviso de Bloq Mayús: la causa más común de «contraseña incorrecta» */
+    const CAPS_MSG = 'Bloq Mayús está activado.';
     const capsWarn = e => {
       if (!e.getModifierState) return;
       const on = e.getModifierState('CapsLock');
-      if (on) errEl.textContent = '⚠️ Bloq Mayús está activado.';
-      else if (errEl.textContent.startsWith('⚠️')) errEl.textContent = '';
+      if (on) errEl.textContent = CAPS_MSG;
+      else if (errEl.textContent === CAPS_MSG) errEl.textContent = '';
     };
     input.addEventListener('keydown', capsWarn);
     input.addEventListener('keyup', capsWarn);
@@ -317,9 +318,9 @@ const adminAuth = (() => {
         const res = await login(pw);
         if (res.ok) { errEl.textContent = ''; onUnlock(); return; }
         if (res.setup) { renderSetup(form, onUnlock); return; }
-        const card = document.querySelector('.blog-lock-card');
+        const card = document.querySelector('[data-lock-card]');
         if (card) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
-        errEl.textContent = '❌ Contraseña incorrecta. Distingue mayúsculas, minúsculas y tildes.';
+        errEl.textContent = 'Contraseña incorrecta. Distingue mayúsculas, minúsculas y tildes.';
         input.value = ''; input.focus();
       } finally {
         submit.disabled = false;
@@ -329,16 +330,20 @@ const adminAuth = (() => {
   }
 
   function renderSetup(form, onUnlock) {
-    const card = form.closest('.blog-lock-card');
-    const desc = card && card.querySelector('.blog-lock-desc');
+    const card = form.closest('[data-lock-card]');
+    const desc = card && card.querySelector('[data-lock-desc]');
     if (desc) desc.innerHTML = 'No hay ningún token configurado. Crea la contraseña de administrador y pega un ' +
       '<strong>token nuevo</strong> de GitHub con permiso <code>contents:write</code> sobre este repositorio.';
     form.innerHTML = `
-      <input type="password" id="setup-pw"  class="blog-password-input" placeholder="Nueva contraseña de admin (mín. 12)" autocomplete="new-password" style="margin-bottom:.6rem" />
-      <input type="password" id="setup-pw2" class="blog-password-input" placeholder="Repite la contraseña" autocomplete="new-password" style="margin-bottom:.6rem" />
-      <input type="password" id="setup-token" class="blog-password-input" placeholder="github_pat_…" autocomplete="off" style="margin-bottom:.6rem" />
-      <p class="blog-error" id="setup-error" aria-live="polite"></p>
-      <button type="submit" class="btn btn-primary blog-submit" id="setup-submit"><span>Configurar</span></button>`;
+      <div class="field"><label for="setup-pw">Contraseña nueva</label>
+        <input type="password" id="setup-pw" class="control" autocomplete="new-password" aria-describedby="setup-pw-hint" />
+        <p class="hint" id="setup-pw-hint">Mínimo 12 caracteres.</p></div>
+      <div class="field"><label for="setup-pw2">Repite la contraseña</label>
+        <input type="password" id="setup-pw2" class="control" autocomplete="new-password" /></div>
+      <div class="field"><label for="setup-token">Token de GitHub</label>
+        <input type="password" id="setup-token" class="control" placeholder="github_pat_…" autocomplete="off" /></div>
+      <p class="form-error" id="setup-error" aria-live="polite"></p>
+      <button type="submit" class="btn btn-primary" id="setup-submit"><span>Configurar</span></button>`;
     const err = form.querySelector('#setup-error');
     form.onsubmit = async e => {
       e.preventDefault();
@@ -346,16 +351,16 @@ const adminAuth = (() => {
       const pw2 = form.querySelector('#setup-pw2').value;
       const token = form.querySelector('#setup-token').value.trim();
       err.textContent = '';
-      if (pw.length < 12) { err.textContent = '❌ Usa al menos 12 caracteres.'; return; }
-      if (pw !== pw2)     { err.textContent = '❌ Las contraseñas no coinciden.'; return; }
-      if (!/^(ghp_|github_pat_)/.test(token)) { err.textContent = '❌ El token debe empezar por ghp_ o github_pat_.'; return; }
+      if (pw.length < 12) { err.textContent = 'Usa al menos 12 caracteres.'; return; }
+      if (pw !== pw2)     { err.textContent = 'Las contraseñas no coinciden.'; return; }
+      if (!/^(ghp_|github_pat_)/.test(token)) { err.textContent = 'El token debe empezar por ghp_ o github_pat_.'; return; }
       const btn = form.querySelector('#setup-submit');
       btn.disabled = true; btn.querySelector('span').textContent = 'Comprobando token…';
       try {
         await setup(pw, token);
         onUnlock();
       } catch (ex) {
-        err.textContent = '❌ ' + ex.message;
+        err.textContent = ex.message;
       } finally {
         btn.disabled = false; btn.querySelector('span').textContent = 'Configurar';
       }

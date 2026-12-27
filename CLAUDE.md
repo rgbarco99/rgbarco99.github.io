@@ -50,12 +50,20 @@ La lógica propia de cada página está en un `<script>` dentro de su HTML. Lo c
 - `i18n.js`: traducciones es/en/fr y `window.i18n`.
 - `admin-auth.js`: sesión de administrador, token, publicación y control de concurrencia (`window.adminAuth`). Necesita `blog-crypto.js` cargado antes.
 - `blog-crypto.js`: AES-256-GCM + PBKDF2 (310 000 iteraciones).
+- `admin-ui.js`: interfaz común de los paneles (`window.adminUI`): acceso, menú lateral, ajustes de token y contraseña, barra de publicación, avisos, diálogos, filas y editor. Necesita `admin-auth.js` cargado antes y `<body class="admin" data-section="…">`.
 - `markdown.js`: Markdown mínimo, usado por los posts y las fichas de proyecto y por sus vistas previas.
 - `projects-view.js`: tarjeta y ficha de proyecto, comunes a la página pública y al panel. El modelo de datos está documentado en su cabecera.
 - `dataSkills.js`: constantes `SKILLS` y `CLIENTS` de la portada.
 - `vendor/pdfjs/`: pdf.js para las miniaturas de PDF en `certs-admin.html`. No editar.
 
-`css/styles.css` es la única hoja de estilos: variables en `:root`, modo claro en `[data-theme="light"]`.
+`css/styles.css` es la hoja de toda la web: variables en `:root`, modo claro en `[data-theme="light"]`. `css/admin.css` se carga después y solo en los paneles; ahí están los tokens de espaciado, tipografía, acción y estado, y los componentes de administración.
+
+### Cómo está hecho un panel
+
+- Cada `*-admin.html` solo tiene lo suyo: la lista (`#view-list`), el formulario (`#view-edit`) y los datos. Lo común lo pinta `admin-ui.js`; no lo copies en los paneles.
+- Lista y editor son vistas excluyentes: mientras se edita no hay botón de crear ni de publicar a la vista. El editor lo abre `editor.open()` y lo cierra `createEditor()`, que pregunta antes de descartar en cualquier salida (volver, «atrás», cerrar sesión, recargar). No cierres ni vacíes el formulario por otro camino.
+- Lo que no sea un campo del formulario (etiquetas, imágenes) debe salir en `state()`: si no, sus cambios no cuentan como «sin guardar».
+- Avisos, confirmaciones y preguntas con `ui.alert`, `ui.confirm` y `ui.prompt`, no con los del navegador. `ui.alert` recibe texto, no HTML.
 
 ## Datos y publicación
 
@@ -100,18 +108,19 @@ El nivel exigido es el de un diseñador y programador web experto. Cada decisió
 
 El código actual todavía no cumple todo esto. Al tocar una zona, déjala conforme a estas reglas; no rehagas de paso lo que no se ha pedido.
 
-- No hay tokens de espaciado y muchas medidas no siguen la cuadrícula de 8 px.
+Los paneles ya las cumplen (`css/admin.css` sirve de referencia). Lo pendiente está en la parte pública:
+
+- Los tokens de espaciado solo existen en `admin.css`, y muchas medidas de `styles.css` no siguen la cuadrícula de 8 px.
 - `styles.css` no define estados `:active`, solo tiene un `:focus-visible` (`.project-card`) y varios `outline: none`.
-- El CSS no contempla `prefers-reduced-motion`; solo lo respeta el carrusel de recomendaciones, en `main.js`.
+- `styles.css` no contempla `prefers-reduced-motion`; en la parte pública solo lo respeta el carrusel de recomendaciones, en `main.js`.
 - Contraste insuficiente en modo oscuro: `--text-muted` sobre `--bg-primary` (3,0:1) y blanco sobre `--accent-purple` (3,8:1; sobre `--accent-cyan`, 1,5:1).
-- Los paneles `*-admin.html` tienen su propio `<style>` y entre 41 y 66 `style=""` cada uno.
 
 ## Convenciones
 
 - Interfaz, comentarios y mensajes de commit en español. Los commits automáticos de los paneles van con prefijo (`blog:`, `certs:`, `projects:`, `recs:`, `admin:`).
 - Todo texto público nuevo lleva `data-i18n` (o `data-i18n-ph`, `data-i18n-aria`) y su clave en **es, en y fr**. Lo pintado por JS debe repintarse con el evento `langchange`. Los paneles están solo en español.
-- El menú y el pie están copiados en cada HTML: un cambio ahí se hace en todos.
-- Escapa los datos que metas con `innerHTML` (`projectsView.esc` en proyectos).
+- El menú y el pie están copiados en cada HTML público: un cambio ahí se hace en todos. Los paneles tienen su propio menú, en `admin-ui.js`.
+- Escapa los datos que metas con `innerHTML` (`adminUI.esc` en los paneles, `projectsView.esc` en proyectos).
 - Comprueba los cambios visuales en modo oscuro y claro, y en móvil.
 - Si cambias CSS o JS, sube el `?v=` antes del commit. `bump-version.mjs` lo hace en todos los HTML de la raíz con el hash de HEAD, es decir, el del commit anterior.
 
