@@ -43,7 +43,12 @@
     "platform": null,
     "url": "https://rgbarco99.github.io/dojogit/",
     "notice": null,
-    "images": [],
+    "images": [
+      {
+        "src": "assets/img/projects/dojogit/40ff8f7a3c735928.webp",
+        "thumb": "assets/img/projects/dojogit/13008964dd956f8e-thumb.webp"
+      }
+    ],
     "visibility": "visible"
   },
   {
@@ -65,7 +70,12 @@
     "platform": null,
     "url": "https://rgbarco99.github.io/cryptolab/",
     "notice": null,
-    "images": [],
+    "images": [
+      {
+        "src": "assets/img/projects/cryptolab/ecfd5bd67f73bd0c.webp",
+        "thumb": "assets/img/projects/cryptolab/dd38dcf051091638-thumb.webp"
+      }
+    ],
     "visibility": "visible"
   },
   {
@@ -91,7 +101,12 @@
     "platform": "Windows 10/11 · 64 bits",
     "url": null,
     "notice": "La primera vez Windows puede mostrar «Windows protegió tu PC», porque el programa no está firmado: pulsa «Más información» y después «Ejecutar de todas formas».",
-    "images": [],
+    "images": [
+      {
+        "src": "assets/img/projects/fortnite-chest-counter/ae4f28b8bb07388e.webp",
+        "thumb": "assets/img/projects/fortnite-chest-counter/9a638cfd25c08a3e-thumb.webp"
+      }
+    ],
     "visibility": "visible"
   }
 ]
