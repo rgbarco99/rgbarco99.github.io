@@ -9,7 +9,9 @@
     "summary": "Juego de misterio para el navegador, dibujado como un manga en tinta negra y rojo.",
     "description": "En la Noche de Difuntos de 1964, una fotógrafa de muertos llega a un balneario junto a un pueblo inundado y tiene una noche para averiguar qué le ocultan sus siete habitantes. Exploración libre, interrogatorios, un flash que enseña lo que no se ve y ocho finales según lo que decidas. Hecho con JavaScript y WebGL, sin motor ni librerías, con escenas 3D de Blender entintadas por un programa propio.",
     "tech": [
-      "JavaScript + WebGL"
+      "JavaScript + WebGL",
+      "Sin dependencias",
+      "GitHub Pages"
     ],
     "repo": "rgbarco99/valdeluto",
     "asset": null,
