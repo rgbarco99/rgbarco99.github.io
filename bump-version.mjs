@@ -5,9 +5,10 @@
    ===================================================================== */
 
 import { execSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-const FILES = ['index.html', 'blog.html', 'blog-post.html', 'blog-admin.html', 'projects.html', 'certificados.html', 'certs-admin.html', 'recs-admin.html'];
+/* Todos los HTML de la raíz, para que ninguna página nueva se quede fuera */
+const FILES = readdirSync('.').filter(f => f.endsWith('.html'));
 
 let version;
 try {

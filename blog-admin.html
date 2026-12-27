@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Panel de administración del blog — Rubén García." />
   <title>Admin Blog — Rubén García</title>
-  <link rel="stylesheet" href="css/styles.css?v=1eb85d8" />
+  <link rel="stylesheet" href="css/styles.css?v=4d053d2" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%237c6fff'/><text x='16' y='22.4' text-anchor='middle' font-size='18' font-weight='700' font-family='Arial,Helvetica,sans-serif' fill='white'>R</text></svg>" />
   <style>
     .visibility-toggle { display:flex; gap:0.5rem; margin-top:0.4rem; }
@@ -500,10 +500,10 @@
     </div>
   </footer>
 
-  <script src="js/i18n.js?v=1eb85d8"></script>
-  <script src="js/blog-crypto.js?v=1eb85d8"></script>
-  <script src="js/admin-auth.js?v=1eb85d8"></script>
-  <script src="js/markdown.js?v=1eb85d8"></script>
+  <script src="js/i18n.js?v=4d053d2"></script>
+  <script src="js/blog-crypto.js?v=4d053d2"></script>
+  <script src="js/admin-auth.js?v=4d053d2"></script>
+  <script src="js/markdown.js?v=4d053d2"></script>
   <script>
   /* ════════════════════════════════════════════════════════════════════
      blog-admin.html — Panel de administración
@@ -514,9 +514,6 @@
   const LOCAL_KEY     = '_blog_local_posts';
   const DELETED_KEY   = '_blog_deleted_posts';
 
-  const GITHUB_OWNER        = 'rgbarco99';
-  const GITHUB_REPO         = 'rgbarco99.github.io';
-  const GITHUB_BRANCH       = 'main';
   const GITHUB_DATA_FILE    = 'js/data.json';
   const GITHUB_VERSION_FILE = 'js/data-version.json';
 
@@ -579,6 +576,9 @@
     if (!ids.includes(String(id))) { ids.push(String(id)); localStorage.setItem(DELETED_KEY, JSON.stringify(ids)); }
   }
 
+  /* Los posts privados no llevan fecha en claro: hasta descifrarlos van al final */
+  const byDateDesc = (a, b) => String(b.date || '').localeCompare(String(a.date || ''));
+
   function getAllPosts() {
     const deletedIds  = new Set(getDeletedIds());
     const staticPosts = _staticPosts
@@ -591,7 +591,7 @@
       const key = String(p.id);
       if (!ids.has(key)) { ids.add(key); merged.push(p); }
     }
-    return merged.sort((a, b) => new Date(b.date) - new Date(a.date));
+    return merged.sort(byDateDesc);
   }
 
   function isPublicPost(p)  { return p.public === true; }
@@ -626,7 +626,9 @@
     const nNew = posts.filter(p => publishStatus(p) === 'new').length;
     const nMod = posts.filter(p => publishStatus(p) === 'modified').length;
     const nDel = pendingDeletions().length;
-    const total = nNew + nMod + nDel;
+    /* Publicados antes de cifrar los metadatos: se cifran al publicar */
+    const nPlain = posts.filter(p => blogCrypto.hasPlainMeta(p) && publishStatus(p) === 'published').length;
+    const total = nNew + nMod + nDel + nPlain;
     el.style.display = 'flex';
     if (!total) {
       el.className = 'publish-summary clean';
@@ -637,8 +639,14 @@
     if (nNew) parts.push(`${nNew} nuevo${nNew > 1 ? 's' : ''}`);
     if (nMod) parts.push(`${nMod} modificado${nMod > 1 ? 's' : ''}`);
     if (nDel) parts.push(`${nDel} borrado${nDel > 1 ? 's' : ''}`);
+    const notes = [];
+    if (parts.length) {
+      const n = nNew + nMod + nDel;
+      notes.push(`⏳ <strong>${n} cambio${n > 1 ? 's' : ''} sin publicar</strong> (${parts.join(', ')}). Solo existen en este navegador.`);
+    }
+    if (nPlain) notes.push(`🔓 <strong>${nPlain} post${nPlain > 1 ? 's privados tienen' : ' privado tiene'} fecha, etiquetas, emoji e imágenes en claro</strong>. Se cifrarán al publicar.`);
     el.className = 'publish-summary pending';
-    el.innerHTML = `<span>⏳ <strong>${total} cambio${total > 1 ? 's' : ''} sin publicar</strong> (${parts.join(', ')}). Solo existen en este navegador.</span>
+    el.innerHTML = `<span>${notes.join('<br>')}</span>
       <button type="button" class="btn btn-primary" onclick="document.getElementById('btn-publish').click()">🚀 Publicar ahora</button>`;
   }
 
@@ -686,7 +694,7 @@
       privBtn.classList.add('active');
       pwField.classList.add('visible');
       document.getElementById('f-post-password').required = true;
-      desc.textContent = 'El título y el contenido se cifrarán con la contraseña del post.';
+      desc.textContent = 'Todo el post (título, contenido, fecha, etiquetas, emoji e imágenes) se cifrará con su contraseña.';
       document.getElementById('btn-save-post').innerHTML = '🔐 Cifrar y guardar';
     }
   }
@@ -1139,6 +1147,7 @@
   /* ── Render post list ────────────────────────────────────────────── */
   async function renderPostList() {
     const posts   = getAllPosts();
+    const metas   = {};   // fecha, etiquetas, emoji e imágenes descifrados, por id
     const list    = document.getElementById('admin-post-list');
     const count   = document.getElementById('posts-count');
     const adminPw = sessionStorage.getItem(ADMIN_PW);
@@ -1160,7 +1169,12 @@
         try {
           const postPw = await getPw();
           if (!postPw) continue;
-          decryptedTitles[p.id] = await blogCrypto.decrypt(p.encryptedTitle, p.titleIv, p.titleSalt, postPw);
+          const [title, meta] = await Promise.all([
+            blogCrypto.decrypt(p.encryptedTitle, p.titleIv, p.titleSalt, postPw),
+            blogCrypto.decryptMeta(p, postPw),
+          ]);
+          decryptedTitles[p.id] = title;
+          metas[p.id] = meta;
           break;
         } catch (err) { console.warn('No se pudo descifrar el título de', p.id, err); }
       }
@@ -1186,13 +1200,16 @@
       return badge;
     }
 
-    list.innerHTML = posts.map(p => `
+    /* Los metadatos descifrados solo se usan para pintar: nunca se guardan en el post */
+    const rows = posts.map(p => ({ p, view: { ...p, ...metas[p.id] } })).sort((a, b) => byDateDesc(a.view, b.view));
+
+    list.innerHTML = rows.map(({ p, view }) => `
       <div class="admin-post-item">
         <div class="admin-post-item-info">
-          <span class="admin-post-item-emoji">${p.emoji || '📝'}</span>
+          <span class="admin-post-item-emoji">${view.emoji || '📝'}</span>
           <div style="min-width:0;">
             <a class="admin-post-item-title" href="blog-post.html?id=${p.id}" target="_blank" rel="noopener" title="${getTitle(p)}">${getTitle(p)}</a>
-            <div class="admin-post-item-meta">${fmtDate(p.date)} · ${(p.tags || []).join(', ') || '—'}</div>
+            <div class="admin-post-item-meta">${view.date ? fmtDate(view.date) : '—'} · ${(view.tags || []).join(', ') || '—'}</div>
           </div>
         </div>
         <div class="admin-post-item-actions">
@@ -1221,11 +1238,13 @@
     const adminPw = sessionStorage.getItem(ADMIN_PW);
     if (!post) return;
 
-    document.getElementById('f-emoji').value = post.emoji || '📝';
-    document.getElementById('f-date').value  = post.date;
-    tags = [...(post.tags || [])]; renderTags();
-    images = [...(post.images || [])]; renderImageList();
-
+    const fillMeta = m => {
+      document.getElementById('f-emoji').value = m.emoji || '📝';
+      document.getElementById('f-date').value  = m.date || '';
+      tags = [...(m.tags || [])]; renderTags();
+      images = [...(m.images || [])]; renderImageList();
+    };
+    fillMeta(post);
     setVisMode(getVisibility(post));
 
     if (isPublicPost(post)) {
@@ -1243,6 +1262,7 @@
       try {
         const title  = await blogCrypto.decrypt(post.encryptedTitle,   post.titleIv,  post.titleSalt,  postPw);
         const body   = await blogCrypto.decrypt(post.encryptedBody,    post.iv,       post.salt,       postPw);
+        fillMeta({ ...post, ...await blogCrypto.decryptMeta(post, postPw) });
         document.getElementById('f-title').value           = title;
         document.getElementById('f-body').value            = body;
         document.getElementById('f-post-password').value   = postPw;
@@ -1339,7 +1359,8 @@
       if (!title || !date || !body) { showAlert('Completa título, fecha y contenido.', 'error', { persistent: true }); return; }
       if (!tags.length) { showAlert('Añade al menos una etiqueta.', 'error', { persistent: true }); return; }
 
-      const id = editingPostId || ('post-' + Date.now());
+      /* Id aleatorio: con la hora de creación se podría deducir la fecha de un post privado */
+      const id = editingPostId || ('post-' + crypto.randomUUID());
       let post;
 
       const visField = currentVisMode !== 'visible' ? { visibility: currentVisMode } : {};
@@ -1351,20 +1372,15 @@
         if (!postPw || postPw.length < 6) { showAlert('La contraseña del post debe tener al menos 6 caracteres.', 'error', { persistent: true }); return; }
 
         btn.innerHTML = 'Cifrando…';
-        const [bodyEnc, titleEnc, wrapped] = await Promise.all([
+        const [sealed, bodyEnc, titleEnc, wrapped] = await Promise.all([
+          blogCrypto.sealMeta({ id, public: false, ...visField, date, tags: [...tags], emoji, images: [...images] }, postPw),
           blogCrypto.encrypt(body,   postPw),
           blogCrypto.encrypt(title,  postPw),
           adminAuth.wrapPostPw(postPw),     // la contraseña del post, cifrada con la clave maestra de admin
         ]);
 
         post = {
-          id,
-          public: false,
-          ...visField,
-          date,
-          tags: [...tags],
-          emoji,
-          images: [...images],
+          ...sealed,
           encryptedTitle: titleEnc.encryptedBody,
           titleIv:        titleEnc.iv,
           titleSalt:      titleEnc.salt,
@@ -1397,19 +1413,34 @@
   });
 
   /* ── Generate data.json content (shared) ────────────────────────── */
-  function generateDataJson() {
-    const all = getAllPosts().map(({ _source, _plainTitle, ...p }) => p);
-    return JSON.stringify(all, null, 2);
+  /** Los posts privados con datos aún en claro se cifran aquí. Si la contraseña de
+   *  alguno no se puede recuperar, se deja como estaba y se devuelve en `failed`. */
+  async function generateDataJson() {
+    const pub = [], priv = [], failed = [];
+    for (const p of getAllPosts().map(stripPost)) {
+      if (!isNewPrivate(p)) { pub.push(p); continue; }
+      if (!blogCrypto.hasPlainMeta(p)) { priv.push(p); continue; }
+      try { priv.push(await blogCrypto.sealMeta(p, await decryptAdminEncryptedPw(p))); }
+      catch (err) { console.warn('No se pudieron cifrar los datos de', p.id, err); failed.push(p); priv.push(p); }
+    }
+    /* Los privados van al final y por id: su posición no debe delatar la fecha */
+    priv.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+    return { content: JSON.stringify([...pub, ...priv], null, 2), failed };
   }
 
+  const plainMetaWarning = failed =>
+    `${failed.length} post${failed.length > 1 ? 's privados siguen' : ' privado sigue'} con fecha, etiquetas, emoji e imágenes en claro ` +
+    `porque no se pudo recuperar su contraseña (${failed.map(p => p.id).join(', ')}). Edítalo, escribe su contraseña, guárdalo y vuelve a publicar.`;
+
   /* ── Export (snippet) ────────────────────────────────────────────── */
-  document.getElementById('btn-export').addEventListener('click', () => {
-    const snippet = generateDataJson();
+  document.getElementById('btn-export').addEventListener('click', async () => {
+    const { content: snippet, failed } = await generateDataJson();
     const area = document.getElementById('export-area');
     area.style.display = 'block';
     area.value = snippet;
     document.getElementById('btn-copy-export').style.display = 'inline-flex';
-    showAlert('JSON generado. Cópialo y reemplaza el contenido de js/data.json');
+    if (failed.length) showAlert('JSON generado, pero ' + plainMetaWarning(failed), 'error', { persistent: true });
+    else showAlert('JSON generado. Cópialo y reemplaza el contenido de js/data.json');
   });
 
   document.getElementById('btn-copy-export').addEventListener('click', () => {
@@ -1467,13 +1498,6 @@
   });
 
   /* ── Publish to GitHub ───────────────────────────────────────────── */
-  function toBase64Unicode(str) {
-    const bytes = new TextEncoder().encode(str);
-    let binary = '';
-    for (const b of bytes) binary += String.fromCharCode(b);
-    return btoa(binary);
-  }
-
   document.getElementById('btn-publish').addEventListener('click', async () => {
     const btn = document.getElementById('btn-publish');
     btn.disabled = true;
@@ -1503,31 +1527,11 @@
       }
 
       btn.innerHTML = '🔄 Generando data.json…';
-      const content = generateDataJson();
-      const today   = new Date().toISOString().split('T')[0];
-      const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
-
-      async function putFile(path, fileContent, message) {
-        const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${path}`;
-        const getRes = await fetch(`${apiUrl}?ref=${GITHUB_BRANCH}`, { headers });
-        const sha    = getRes.ok ? (await getRes.json()).sha : undefined;
-        const putRes = await fetch(apiUrl, {
-          method: 'PUT',
-          headers,
-          body: JSON.stringify({ message, content: toBase64Unicode(fileContent), ...(sha ? { sha } : {}), branch: GITHUB_BRANCH }),
-        });
-        if (!putRes.ok) {
-          const err = await putRes.json().catch(() => ({}));
-          throw new Error(err.message || `GitHub PUT ${putRes.status}`);
-        }
-      }
+      const { content, failed } = await generateDataJson();
+      const today = new Date().toISOString().split('T')[0];
 
       btn.innerHTML = '🔄 Publicando data.json…';
-      await putFile(GITHUB_DATA_FILE, content, `blog: update data.json (${today})`);
-
-      btn.innerHTML = '🔄 Actualizando versión…';
-      const versionT = Date.now();
-      await putFile(GITHUB_VERSION_FILE, JSON.stringify({ t: versionT }), `blog: bump data-version (${today})`);
+      const versionT = await adminAuth.publishData(GITHUB_VERSION_FILE, GITHUB_DATA_FILE, content, `blog: update (${today})`, token);
 
       /* Lo publicado pasa a ser la referencia: se limpian los cambios locales */
       const published = JSON.parse(content);
@@ -1538,7 +1542,8 @@
       adminAuth.rememberPublished(GITHUB_DATA_FILE, versionT, published);
       renderPostList();
 
-      showAlert('Publicado en GitHub. El sitio se redesplegará en ~1 minuto.');
+      if (failed.length) showAlert('Publicado, pero ' + plainMetaWarning(failed), 'error', { persistent: true });
+      else showAlert('Publicado en GitHub. El sitio se redesplegará en ~1 minuto.');
     } catch (err) {
       console.error(err);
       showAlert(`Error al publicar: ${err.message}`, 'error');
@@ -1620,7 +1625,7 @@
 
   document.addEventListener('DOMContentLoaded', () => adminAuth.initLockScreen(unlockAdmin));
   </script>
-  <script src="js/main.js?v=1eb85d8"></script>
+  <script src="js/main.js?v=4d053d2"></script>
   <div id="admin-toast" aria-live="polite"></div>
 </body>
 </html>

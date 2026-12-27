@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Blog de Rubén García — Reflexiones sobre SAP, tecnología y carrera." />
   <title>Blog — Rubén García</title>
-  <link rel="stylesheet" href="css/styles.css?v=1eb85d8" />
+  <link rel="stylesheet" href="css/styles.css?v=4d053d2" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%237c6fff'/><text x='16' y='22.4' text-anchor='middle' font-size='18' font-weight='700' font-family='Arial,Helvetica,sans-serif' fill='white'>R</text></svg>" />
 </head>
 <body>
@@ -154,9 +154,9 @@
     </div>
   </footer>
 
-  <script src="js/i18n.js?v=1eb85d8"></script>
-  <script src="js/blog-crypto.js?v=1eb85d8"></script>
-  <script src="js/admin-auth.js?v=1eb85d8"></script>
+  <script src="js/i18n.js?v=4d053d2"></script>
+  <script src="js/blog-crypto.js?v=4d053d2"></script>
+  <script src="js/admin-auth.js?v=4d053d2"></script>
   <script>
   /* ════════════════════════════════════════════════════════════════════
      blog.html — Lista de posts (público + privados por contraseña)
@@ -192,8 +192,11 @@
       const key = String(p.id);
       if (!ids.has(key) && !deletedIds.has(key)) { ids.add(key); merged.push(p); }
     }
-    return merged.sort((a, b) => new Date(b.date) - new Date(a.date));
+    return merged;
   }
+
+  /* Los posts privados sin desbloquear no tienen fecha visible: van al final */
+  const byDateDesc = (a, b) => String(b.date || '').localeCompare(String(a.date || ''));
 
   /* post type helpers */
   function isPublicPost(p)  { return p.public === true; }
@@ -320,31 +323,33 @@
 
   /* ── Render blog ─────────────────────────────────────────────────── */
   async function renderBlog() {
-    const allPosts = getAllPosts();
+    const allPosts = getAllPosts().map(p => ({ ...p }));   // copias: abajo se les añaden los datos descifrados
 
     const isAdmin = sessionStorage.getItem(ADMIN_AUTH) === 'ok';
     const adminPw = sessionStorage.getItem(ADMIN_PW);
 
-    /* Non-admin: hide posts with visible:false */
-    const posts = isAdmin ? allPosts : allPosts.filter(isVisible);
-
-    buildFilters(posts);
-
-    /* Títulos de posts privados: con la contraseña del post ya desbloqueada
+    /* Título, fecha, etiquetas, emoji e imágenes de posts privados: con la contraseña del post ya desbloqueada
        en esta sesión o, si eres admin, con la clave maestra. */
     const decryptedTitles = {};
     if (isAdmin && adminPw) document.getElementById('blog-admin-logout-btn').style.display = 'inline-flex';
-    const decryptTitle = (post, pw) => blogCrypto.decrypt(post.encryptedTitle, post.titleIv, post.titleSalt, pw);
+    const unlock = async (post, pw) => {
+      const [title, meta] = await Promise.all([
+        blogCrypto.decrypt(post.encryptedTitle, post.titleIv, post.titleSalt, pw),
+        blogCrypto.decryptMeta(post, pw),
+      ]);
+      decryptedTitles[post.id] = title;
+      Object.assign(post, meta);
+    };
     for (const post of allPosts) {
       if (isNewPrivate(post)) {
         const stored = sessionStorage.getItem('_post_pw_' + post.id);
         if (stored) {
-          try { decryptedTitles[post.id] = await decryptTitle(post, stored); continue; } catch { /* contraseña obsoleta */ }
+          try { await unlock(post, stored); continue; } catch { /* contraseña obsoleta */ }
         }
         if (isAdmin && post.adminEncryptedPw) {
           try {
             const postPw = await adminAuth.decryptPostPw(post);
-            decryptedTitles[post.id] = await decryptTitle(post, postPw);
+            await unlock(post, postPw);
             sessionStorage.setItem('_post_pw_' + post.id, postPw);
           } catch (err) { console.warn('No se pudo descifrar el título de', post.id, err); }
         }
@@ -352,6 +357,10 @@
         sessionStorage.setItem('_post_pw_' + post.id, adminPw);
       }
     }
+
+    /* Los visitantes no ven en el listado los posts «Solo link» */
+    const posts = (isAdmin ? allPosts : allPosts.filter(isVisible)).sort(byDateDesc);
+    buildFilters(posts);
 
     /* Post display title */
     function getDisplayTitle(post) {
@@ -384,6 +393,8 @@
           `<img class="blog-card-thumb" src="${src}" alt="imagen" loading="lazy" />`
         ).join('');
         const tagsHtml  = (post.tags || []).map(t => `<span class="blog-tag">${t}</span>`).join('');
+        const dateHtml  = post.date
+          ? `<time class="blog-post-date" datetime="${post.date}">${fmtDate(post.date)}</time>` : '';
         const hiddenNote = isAdmin && vis === 'hidden'
           ? `<span class="blog-card-hidden-note">🚫 Solo link</span>` : '';
 
@@ -404,7 +415,7 @@
               <div class="blog-card-top">
                 <span class="blog-post-emoji">${post.emoji || '📝'}</span>
                 <div class="blog-card-meta">
-                  <time class="blog-post-date" datetime="${post.date}">${fmtDate(post.date)}</time>
+                  ${dateHtml}
                   <div class="blog-post-tags">
                     <span class="blog-tag blog-tag-protected">🌫 Protegido</span>
                     ${tagsHtml}
@@ -432,7 +443,7 @@
               <div class="blog-card-top">
                 <span class="blog-post-emoji">${post.emoji || '📝'}</span>
                 <div class="blog-card-meta">
-                  <time class="blog-post-date" datetime="${post.date}">${fmtDate(post.date)}</time>
+                  ${dateHtml}
                   <div class="blog-post-tags">${tagsHtml}</div>
                 </div>
               </div>
@@ -462,7 +473,7 @@
             <div class="blog-card-top">
               <span class="blog-post-emoji">${post.emoji || '📝'}</span>
               <div class="blog-card-meta">
-                <time class="blog-post-date" datetime="${post.date}">${fmtDate(post.date)}</time>
+                ${dateHtml}
                 <div class="blog-post-tags">${typeBadge}${tagsHtml}</div>
               </div>
             </div>
@@ -526,6 +537,6 @@
     loadStaticPosts().then(() => { renderBlog(); observeReveal(); });
   });
   </script>
-  <script src="js/main.js?v=1eb85d8"></script>
+  <script src="js/main.js?v=4d053d2"></script>
 </body>
 </html>

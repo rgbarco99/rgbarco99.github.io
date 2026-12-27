@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Panel de administración de certificados — Rubén García." />
   <title>Admin Certificados — Rubén García</title>
-  <link rel="stylesheet" href="css/styles.css?v=1eb85d8" />
+  <link rel="stylesheet" href="css/styles.css?v=4d053d2" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%237c6fff'/><text x='16' y='22.4' text-anchor='middle' font-size='18' font-weight='700' font-family='Arial,Helvetica,sans-serif' fill='white'>R</text></svg>" />
   <style>
     .admin-card-collapsible .admin-card-header { cursor:pointer; user-select:none; }
@@ -308,9 +308,9 @@
     </div>
   </footer>
 
-  <script src="js/i18n.js?v=1eb85d8"></script>
-  <script src="js/blog-crypto.js?v=1eb85d8"></script>
-  <script src="js/admin-auth.js?v=1eb85d8"></script>
+  <script src="js/i18n.js?v=4d053d2"></script>
+  <script src="js/blog-crypto.js?v=4d053d2"></script>
+  <script src="js/admin-auth.js?v=4d053d2"></script>
   <script type="module">
     /* PDF thumbnail rendering (pdf.js, self-hosted — see js/vendor/pdfjs/) */
     import * as pdfjsLib from './js/vendor/pdfjs/pdf.min.mjs';
@@ -369,9 +369,6 @@
   const LOCAL_KEY     = '_certs_local_items';
   const DELETED_KEY   = '_certs_deleted_items';
 
-  const GITHUB_OWNER        = 'rgbarco99';
-  const GITHUB_REPO         = 'rgbarco99.github.io';
-  const GITHUB_BRANCH       = 'main';
   const GITHUB_DATA_FILE    = 'js/certs.json';
   const GITHUB_VERSION_FILE = 'js/certs-version.json';
 
@@ -838,13 +835,6 @@
   });
 
   /* ── Publish to GitHub ───────────────────────────────────────────── */
-  function toBase64Unicode(str) {
-    const bytes = new TextEncoder().encode(str);
-    let binary = '';
-    for (const b of bytes) binary += String.fromCharCode(b);
-    return btoa(binary);
-  }
-
   document.getElementById('btn-publish').addEventListener('click', async () => {
     const btn = document.getElementById('btn-publish');
     btn.disabled = true;
@@ -875,29 +865,8 @@
 
       const content = generateCertsJson();
       const today   = new Date().toISOString().split('T')[0];
-      const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
-
-      async function putFile(path, fileContent, message) {
-        const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${path}`;
-        const getRes = await fetch(`${apiUrl}?ref=${GITHUB_BRANCH}`, { headers });
-        const sha    = getRes.ok ? (await getRes.json()).sha : undefined;
-        const putRes = await fetch(apiUrl, {
-          method: 'PUT',
-          headers,
-          body: JSON.stringify({ message, content: toBase64Unicode(fileContent), ...(sha ? { sha } : {}), branch: GITHUB_BRANCH }),
-        });
-        if (!putRes.ok) {
-          const err = await putRes.json().catch(() => ({}));
-          throw new Error(err.message || `GitHub PUT ${putRes.status}`);
-        }
-      }
-
       btn.innerHTML = '🔄 Publicando certs.json…';
-      await putFile(GITHUB_DATA_FILE, content, `certs: update certs.json (${today})`);
-
-      btn.innerHTML = '🔄 Actualizando versión…';
-      const versionT = Date.now();
-      await putFile(GITHUB_VERSION_FILE, JSON.stringify({ t: versionT }), `certs: bump certs-version (${today})`);
+      const versionT = await adminAuth.publishData(GITHUB_VERSION_FILE, GITHUB_DATA_FILE, content, `certs: update (${today})`, token);
 
       /* Lo publicado pasa a ser la referencia: se limpian los borradores locales */
       const published = JSON.parse(content);
@@ -942,6 +911,6 @@
 
   document.addEventListener('DOMContentLoaded', () => adminAuth.initLockScreen(unlockAdmin));
   </script>
-  <script src="js/main.js?v=1eb85d8"></script>
+  <script src="js/main.js?v=4d053d2"></script>
 </body>
 </html>

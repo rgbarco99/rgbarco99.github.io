@@ -417,6 +417,24 @@ const adminAuth = (() => {
     return { t: remoteT, data };
   }
 
+  /** Publica el fichero de datos y su versión en un único commit, para que
+   *  nunca quede uno sin el otro. Devuelve la nueva versión. */
+  async function publishData(versionPath, dataPath, content, message, token) {
+    const t = Date.now();
+    try {
+      await commitFiles([
+        { path: dataPath, content },
+        { path: versionPath, content: JSON.stringify({ t }) },
+      ], message, token);
+    } catch (err) {
+      if (err.status === 422 && /fast.forward/i.test(err.message)) {
+        throw new Error('La rama ha cambiado mientras se publicaba. Vuelve a pulsar «Publicar»; tus cambios locales se conservan.');
+      }
+      throw err;
+    }
+    return t;
+  }
+
   /** Quita de los borradores locales las copias idénticas a lo publicado. */
   function pruneLocalCopies(localKey, published, strip = x => x) {
     try {
@@ -433,7 +451,7 @@ const adminAuth = (() => {
   return {
     loadConfig, hasToken, login, logout, restore, isLoggedIn, sessionPw, getToken, getMasterKey,
     verifyTokenAccess, putFile, commitFiles, setup, replaceToken, changePassword,
-    loadPublished, rememberPublished, fetchIfNewer, readRemoteFile, pruneLocalCopies, canon,
+    loadPublished, rememberPublished, fetchIfNewer, publishData, readRemoteFile, pruneLocalCopies, canon,
     wrapPostPw, decryptPostPw, isWrappedWithMasterKey, initLockScreen, toBase64Unicode,
     OWNER, REPO, BRANCH,
   };
