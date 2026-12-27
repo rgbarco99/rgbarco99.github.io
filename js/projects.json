@@ -1,5 +1,30 @@
 [
   {
+    "id": "valdeluto-game",
+    "title": "Valdeluto - Game",
+    "date": "2026-12-27",
+    "category": "web",
+    "kind": "web",
+    "emoji": "💧",
+    "summary": "Juego de misterio para el navegador, dibujado como un manga en tinta negra y rojo.",
+    "description": "En la Noche de Difuntos de 1964, una fotógrafa de muertos llega a un balneario junto a un pueblo inundado y tiene una noche para averiguar qué le ocultan sus siete habitantes. Exploración libre, interrogatorios, un flash que enseña lo que no se ve y ocho finales según lo que decidas. Hecho con JavaScript y WebGL, sin motor ni librerías, con escenas 3D de Blender entintadas por un programa propio.",
+    "tech": [
+      "JavaScript + WebGL"
+    ],
+    "repo": "rgbarco99/valdeluto",
+    "asset": null,
+    "platform": null,
+    "url": "https://rgbarco99.github.io/valdeluto",
+    "notice": null,
+    "images": [
+      {
+        "src": "assets/img/projects/valdeluto-game/2347aa5991b454a7.webp",
+        "thumb": "assets/img/projects/valdeluto-game/7f61ab1faaa1b4ba-thumb.webp"
+      }
+    ],
+    "visibility": "visible"
+  },
+  {
     "id": "dojogit",
     "title": "Dojo.git",
     "date": "2026-11-30",
