@@ -1,27 +1,41 @@
 [
   {
     "id": "valdeluto-game",
-    "title": "Valdeluto - Game",
+    "title": "Valdeluto: Retrato de un ahogado",
     "date": "2026-12-27",
     "category": "web",
     "kind": "web",
     "emoji": "💧",
-    "summary": "Juego de misterio para el navegador, dibujado como un manga en tinta negra y rojo.",
-    "description": "En la Noche de Difuntos de 1964, una fotógrafa de muertos llega a un balneario junto a un pueblo inundado y tiene una noche para averiguar qué le ocultan sus siete habitantes. Exploración libre, interrogatorios, un flash que enseña lo que no se ve y ocho finales según lo que decidas. Hecho con JavaScript y WebGL, sin motor ni librerías, con escenas 3D de Blender entintadas por un programa propio.",
+    "summary": "Juego de misterio para el navegador, dibujado como un manga en tinta negra y rojo. Una noche de 1964, siete sospechosos y ocho finales.",
+    "description": "1 de noviembre de 1964, Noche de Difuntos. Vera, fotógrafa de muertos, llega al balneario de Valdeluto para hacer un retrato. El edificio está a la orilla de un pantano, y debajo hay un pueblo entero, inundado quince años atrás. Dentro esperan siete personas que se conocen demasiado bien, y el dueño ha prometido contarles algo a medianoche.\n\nUna partida dura unos 60 minutos. Está en español y se juega con teclado o en pantalla táctil, sin instalar nada.\n\n## Cómo se juega\n\n- **Explora** el balneario en vista cenital, con movimiento libre por 19 escenarios.\n- **Interroga** a los siete en escenas dibujadas como viñetas. Lo que preguntas, lo que enseñas y lo que callas cambia lo que te cuentan.\n- **Administra la noche:** cada conversación y cada registro cuestan minutos, y no da tiempo a todo.\n- **Usa el flash:** enseña lo que a simple vista no se ve, pero las bombillas se acaban.\n- **Deduce:** en el cuaderno unes pruebas y respondes preguntas. El juego no te dice cuál de tus respuestas falla.\n\nTus decisiones llevan a uno de los ocho finales. La partida se guarda sola en el navegador.\n\n## Cómo está hecho\n\n- **Sin motor ni librerías:** JavaScript, WebGL y Canvas 2D.\n- **Ilustraciones:** los escenarios y casi todos los personajes son modelos 3D creados con scripts de Blender. Un entintador propio lee la profundidad y la luz de cada escena y dibuja encima la línea, el rayado y la trama.\n- **Profundidad:** cada escena lleva su mapa de profundidad, y el juego mueve los planos con paralaje.\n- **Historia:** está escrita en un lenguaje propio de condiciones y efectos. Un compilador la convierte en 415 nodos y avisa si algo apunta a una pista o una sala que no existe.\n- **Música y sonido:** no hay archivos de audio. Todo se sintetiza en el momento, y la música cambia con lo que ocurre.\n- **Pruebas:** unos scripts juegan noches completas para comprobar que se llega a los ocho finales.\n\nLa idea, la dirección creativa y las pruebas son mías. El código, el guion, las ilustraciones y la música los he desarrollado con Claude, la IA de Anthropic, corrigiendo versión a versión.\n\n*Si quieres mirar el código, juega antes: el repositorio cuenta la historia entera.*",
     "tech": [
-      "JavaScript + WebGL",
-      "Sin dependencias",
-      "GitHub Pages"
+      "JavaScript",
+      "WebGL",
+      "Web Audio",
+      "Canvas 2D",
+      "Python",
+      "Blender",
+      "OpenCV",
+      "Node.js",
+      "Playwright"
     ],
     "repo": "rgbarco99/valdeluto",
     "asset": null,
     "platform": null,
-    "url": "https://rgbarco99.github.io/valdeluto",
-    "notice": null,
+    "url": "https://rgbarco99.github.io/valdeluto/",
+    "notice": "Trata sobre la muerte, el ahogamiento y el suicidio, y contiene destellos. Los destellos se pueden reducir en Ajustes.",
     "images": [
       {
         "src": "assets/img/projects/valdeluto-game/2347aa5991b454a7.webp",
         "thumb": "assets/img/projects/valdeluto-game/7f61ab1faaa1b4ba-thumb.webp"
+      },
+      {
+        "src": "assets/img/projects/valdeluto-game/ac87bae91e2f2d7e.webp",
+        "thumb": "assets/img/projects/valdeluto-game/46429dcb3680a3ba-thumb.webp"
+      },
+      {
+        "src": "assets/img/projects/valdeluto-game/dec1c1b02cb9f1e2.webp",
+        "thumb": "assets/img/projects/valdeluto-game/80d677a8778ca70a-thumb.webp"
       }
     ],
     "visibility": "visible"
@@ -33,8 +47,8 @@
     "category": "web",
     "kind": "web",
     "emoji": "🥋",
-    "summary": "Aprende git escribiendo comandos de verdad en una consola simulada, con el historial dibujado en directo y siete misiones guiadas.",
-    "description": "Un dojo para practicar git sin miedo a romper nada: escribes comandos en una consola, como en una terminal de verdad, y ves al momento qué le pasa a cada archivo y a cada commit.\n\n## Qué puedes hacer\n\n- **Misiones guiadas:** siete retos, del primer commit a rescatar un commit perdido con el reflog. Cada paso se comprueba solo y hay pistas si te atascas.\n- **Modo libre:** una carpeta con textos clásicos y toda la libertad para crear ramas, fusionarlas o romperlo todo.\n- **Ver las tres áreas:** directorio de trabajo, staging y repositorio, con cada archivo marcado como nuevo, modificado, borrado o en conflicto.\n- **Historial dibujado:** un grafo con ramas, fusiones, tags, HEAD y los commits que se han quedado sin rama.\n- **Diferencias línea a línea** entre tus archivos, staging o dos commits cualesquiera.\n- **Explicaciones:** tras cada comando, una línea cuenta qué ha pasado por dentro.\n- **Certificado** descargable al completar todas las misiones.\n\n## Comandos\n\ninit, status, add, commit, log, diff, show, restore, reset, revert, checkout, switch, branch, merge (con conflictos), stash, tag, reflog, blame, rm, mv, clean y config. Los mensajes imitan a los de git en español.\n\nLos textos son de dominio público: Cervantes, Calderón, Manrique y Bécquer. Todo ocurre en tu navegador y solo se guarda en él.",
+    "summary": "Aprende git escribiendo comandos de verdad en una consola simulada, con el historial dibujado en directo, once misiones guiadas y un examen.",
+    "description": "Un dojo para practicar git sin miedo a romper nada: escribes comandos en una consola, como en una terminal de verdad, y ves al momento qué le pasa a cada archivo y a cada commit.\n\n## Tres formas de practicar\n\n- **Misiones:** once retos guiados, del primer commit a trabajar en equipo con un remoto. Se comprueba el resultado, no el comando exacto, y hay pistas si te atascas. Al completarlas todas consigues un certificado descargable.\n- **Examen:** situaciones reales, en versión corta (10 ejercicios) o completa (20). Te cuenta el problema, pero no cómo resolverlo: vale cualquier camino. Las pistas restan puntos y al final hay una nota sobre 10.\n- **Modo libre:** una carpeta con textos clásicos y toda la libertad para crear ramas, fusionarlas o romperlo todo.\n\n## Qué ves mientras practicas\n\n- **Las tres áreas:** directorio de trabajo, staging y repositorio, con el estado de cada archivo.\n- **El historial dibujado:** un grafo con ramas, fusiones, tags, HEAD y los commits que se han quedado sin rama.\n- **Las diferencias** línea a línea, entre tus archivos, staging o dos commits cualesquiera.\n- **Qué ha pasado por dentro:** una línea lo explica después de cada comando.\n\n## Trabajo en equipo, simulado\n\nHay un servidor dentro del navegador y una compañera, Alex, que sube commits cuando se lo pides. Así ves por qué se rechaza un push y cómo se arregla con un pull.\n\n## Comandos\n\n- **Día a día:** init, config, status, add, commit, log, diff, show, blame, rm, mv y clean.\n- **Deshacer y recuperar:** restore, reset, revert, stash y reflog.\n- **Ramas:** branch, switch, checkout, merge (con conflictos), rebase, cherry-pick y tag.\n- **Remotos:** clone, remote, fetch, pull y push.\n\nLos mensajes imitan a los de git en español, y el identificador de cada archivo es el mismo que calcularía git.\n\nLos textos son de dominio público: Cervantes, Calderón, Manrique y Bécquer. Todo ocurre en tu navegador y solo se guarda en él.",
     "tech": [
       "HTML / CSS / JS",
       "Sin dependencias",
@@ -60,10 +74,11 @@
     "category": "web",
     "kind": "web",
     "emoji": "🔐",
-    "summary": "Laboratorio visual de criptografía: cifra, descifra e intenta romper cifrados clásicos y modernos, viendo en directo cómo cae cada uno.",
-    "description": "Una web para entender la criptografía jugando con ella: escribe un mensaje, elige un cifrado y mira qué le pasa a cada letra.\n\n## Qué puedes hacer\n\n- **Cifrar y descifrar** con cifrados agrupados por familias: clásicos, modernos, asimétricos, huellas y codificaciones.\n- **Ver cómo funciona** cada uno con una visualización propia y una explicación breve, plegada para no estorbar.\n- **Intentar romperlo** desde una consola de ataque: fuerza bruta, análisis de frecuencias o diccionario, según el cifrado. El resultado cambia en directo mientras la consola prueba claves, y los ataques imposibles se paran a mano.\n- **Compartir** un mensaje cifrado con un enlace. La clave nunca va en el enlace.\n\n## Cifrados\n\n- **Clásicos:** César / ROT13, Atbash, Vigenère y Enigma.\n- **Modernos:** AES-256 y One-time pad.\n- **Asimétricos:** RSA.\n- **Huellas:** SHA-256.\n- **Codificaciones:** Base64, Morse y hexadecimal, que no son cifrados, y la web explica por qué.\n\nTodo ocurre en tu navegador: ningún texto ni clave sale de tu equipo.\n\n*En desarrollo: algunos cifrados y ataques se irán activando poco a poco.*",
+    "summary": "Laboratorio visual de criptografía: cifra, descifra e intenta romper doce cifrados y codificaciones, de César a RSA, viendo qué pasa por dentro.",
+    "description": "Una web para entender la criptografía jugando con ella: escribe un mensaje, elige un cifrado y mira qué le pasa a cada letra.\n\n## Qué puedes hacer\n\n- **Cifrar y descifrar** con doce métodos agrupados por familias.\n- **Ver cómo funciona** cada uno, con una explicación breve y una visualización propia: los rotores de Enigma y el recorrido de la señal, los bytes de AES o los bits de cada símbolo de Base64.\n- **Intentar romperlo** desde una consola que lanza un ataque real, adaptado a cada cifrado, y cambia el resultado en directo mientras prueba claves.\n- **Compartir** un mensaje cifrado con un enlace. La clave secreta nunca va en él.\n\n## Qué enseña cada ataque\n\n- **César:** solo hay 25 claves, así que se prueban todas.\n- **Vigenère:** la estadística gana a la fuerza bruta, con 130 intentos en vez de 11 millones.\n- **Enigma:** se prueban las posiciones de los rotores, y se ve por qué importaban la longitud del mensaje y el tablero de clavijas.\n- **AES-256:** el cifrado no se rompe; una contraseña débil, sí.\n- **One-time pad:** bien usado es irrompible, porque cualquier mensaje es posible.\n- **RSA:** se factoriza una clave pequeña para entender por qué las de verdad tienen 2048 bits.\n- **SHA-256:** un diccionario de huellas muestra por qué las contraseñas se guardan con sal.\n\nAtbash no tiene clave que atacar: basta con conocer el truco. Y Base64, Morse, hexadecimal y binario se leen directamente, porque codificar no es cifrar.\n\nAES y SHA-256 usan la criptografía del propio navegador, y ningún texto ni clave sale de tu equipo.\n\n*Es una herramienta para aprender: no la uses para proteger nada real.*",
     "tech": [
       "HTML / CSS / JS",
+      "Web Crypto API",
       "Sin dependencias",
       "GitHub Pages"
     ],
@@ -87,8 +102,8 @@
     "category": "herramienta",
     "kind": "download",
     "emoji": "🧰",
-    "summary": "Contador de cofres para Fortnite en PC: lee las repeticiones de cada partida y muestra cofres, kills y puesto en un panel en el navegador.",
-    "description": "Cuenta los cofres que abres en Fortnite (PC), partida a partida, y los muestra en un panel en el navegador: cofres por partida y por minuto, cofres especiales y espirituales, kills, puesto, tu escuadra, los amigos con los que más juegas y las probabilidades de cada tesoro semanal.\n\n## Cómo funciona\n\nSolo lee los archivos `.replay` que Fortnite guarda en el PC al terminar cada partida. No toca el juego, no lee su memoria y no usa IA.\n\n- Se queda en un icono junto al reloj mientras juegas, y cada partida aparece sola en el panel al terminar.\n- Mapa de calor de dónde abres los cofres, sobre el mapa de la temporada.\n- Copia de seguridad diaria de tus partidas y exportación a CSV.\n- Se actualiza solo: comprueba si hay versión nueva en GitHub y se reemplaza con un clic.\n- En español, inglés y francés.\n\n## Cómo empezar\n\n- Activa la grabación de repeticiones en los ajustes de Fortnite.\n- Descarga el `.exe` y ponlo en una carpeta tuya (Escritorio, Documentos…), no en Archivos de programa.\n- Ábrelo: el panel se abre en el navegador. No hay nada que instalar; lleva .NET dentro, por eso ocupa unos 60 MB.\n\n*No está afiliado ni respaldado por Epic Games. Fortnite es una marca registrada de Epic Games, Inc.*",
+    "summary": "Contador de cofres para Fortnite en PC: lee la repetición de cada partida y muestra cofres, kills, puesto y mapa de calor en un panel en el navegador.",
+    "description": "Cuenta los cofres que abres en Fortnite (PC), partida a partida, y los muestra en un panel en el navegador, junto con tus kills, tu puesto y los datos de tu escuadrón. Es gratis y de código abierto.\n\n## Qué puedes ver\n\n- **Tus partidas:** cofres por partida y por minuto, separados en normales, especiales y de espíritu.\n- **Si vas mejorando:** compara tus últimos días con los anteriores. El color dice si el cambio es a mejor, no si el número sube.\n- **En vivo:** el reloj de la partida en curso y tu ritmo habitual a esas alturas. El recuento llega al terminar, cuando Fortnite cierra la repetición.\n- **Mapa:** un mapa de calor de dónde abres los cofres y el recorrido que seguiste en cada partida.\n- **Escuadrón:** con quién juegas más y, si compartís una carpeta, los cofres de cada uno y un duelo entre los dos.\n- **Tesoros:** las probabilidades de cada tesoro del evento Cazatesoros de 2026.\n- **Tienda y Salvar el mundo:** lo que hay hoy en la tienda y las misiones que dan pavos.\n\n## Cómo funciona\n\nLee las repeticiones que Fortnite guarda en tu PC y su archivo de registro. No toca el juego, no lee su memoria y no usa IA.\n\n- Se queda en un icono junto al reloj, y cada partida aparece sola en el panel al terminar.\n- Guarda una copia de seguridad diaria de tus partidas y las exporta a CSV.\n- Avisa cuando hay versión nueva y se actualiza con un clic.\n- Está en español, inglés y francés.\n\n## Cómo empezar\n\n- Activa la grabación de repeticiones en los ajustes de Fortnite.\n- Descarga el `.exe` y ponlo en una carpeta tuya (Escritorio, Documentos…), no en Archivos de programa.\n- Ábrelo: el panel se abre en el navegador. No hay nada que instalar; lleva .NET dentro, por eso ocupa unos 60 MB.\n\n*No está afiliado ni respaldado por Epic Games. Fortnite es una marca registrada de Epic Games, Inc.*",
     "tech": [
       "C#",
       ".NET 10",
